@@ -57,10 +57,10 @@ COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
     && chmod +x /usr/local/bin/entrypoint.sh \
-    && sed -i 's/^pm\.max_children = .*/pm.max_children = 4/' /usr/local/etc/php-fpm.d/www.conf \
-    && sed -i 's/^pm\.start_servers = .*/pm.start_servers = 2/' /usr/local/etc/php-fpm.d/www.conf \
+    && sed -i 's/^pm\.max_children = .*/pm.max_children = 2/' /usr/local/etc/php-fpm.d/www.conf \
+    && sed -i 's/^pm\.start_servers = .*/pm.start_servers = 1/' /usr/local/etc/php-fpm.d/www.conf \
     && sed -i 's/^pm\.min_spare_servers = .*/pm.min_spare_servers = 1/' /usr/local/etc/php-fpm.d/www.conf \
-    && sed -i 's/^pm\.max_spare_servers = .*/pm.max_spare_servers = 2/' /usr/local/etc/php-fpm.d/www.conf \
+    && sed -i 's/^pm\.max_spare_servers = .*/pm.max_spare_servers = 1/' /usr/local/etc/php-fpm.d/www.conf \
     && sed -i 's/^;*clear_env = .*/clear_env = no/' /usr/local/etc/php-fpm.d/www.conf \
     && sed -i 's/^;*catch_workers_output = .*/catch_workers_output = yes/' /usr/local/etc/php-fpm.d/www.conf \
     && composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader --no-scripts \
