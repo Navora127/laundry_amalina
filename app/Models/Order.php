@@ -139,6 +139,11 @@ class Order extends Model
         );
     }
 
+    public function hasVerifiedPrice(): bool
+    {
+        return $this->price_reviewed_at !== null;
+    }
+
     public function isOwnedBy(Customer|int|null $customer): bool
     {
         $customerId = $customer instanceof Customer ? $customer->getKey() : $customer;

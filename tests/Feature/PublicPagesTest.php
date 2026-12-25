@@ -11,11 +11,11 @@ class PublicPagesTest extends TestCase
 
     public function test_home_page_is_available(): void
     {
-        $this->get('/')->assertOk()->assertSee('LaundryKu');
+        $this->get('/')->assertOk()->assertSee('Laundry Amalina');
     }
 
     public function test_catalog_page_is_available(): void
     {
-        $this->get('/katalog')->assertOk()->assertSee('Katalog Jasa Pelayanan');
+        $this->get('/katalog')->assertOk()->assertSee('Katalog Jasa Layanan');
     }
 }

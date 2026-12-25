@@ -1,4 +1,4 @@
-# LaundryKu
+# Laundry Amalina
 
 Aplikasi web laundry untuk katalog layanan, order pelanggan, verifikasi harga, tracking status, pembayaran, laporan, dan PWA.
 

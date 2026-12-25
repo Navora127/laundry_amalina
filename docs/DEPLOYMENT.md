@@ -1,4 +1,4 @@
-# Deployment LaundryKu
+# Deployment Laundry Amalina
 
 Dokumen ini adalah runbook awal untuk deployment Laravel 13 di server production.
 
@@ -80,7 +80,7 @@ Cron server:
 ## 6. Environment production
 
 ```dotenv
-APP_NAME="LaundryKu"
+APP_NAME="Laundry Amalina"
 APP_ENV=production
 APP_KEY=<dari-secret-manager>
 APP_DEBUG=false

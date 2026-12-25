@@ -21,7 +21,7 @@ class AdminSeeder extends Seeder
 
         $user = User::firstOrNew(['email' => mb_strtolower($email)]);
         $user->forceFill([
-            'name' => env('ADMIN_NAME', 'Admin LaundryKu'),
+            'name' => env('ADMIN_NAME', 'Admin Laundry Amalina'),
             'password' => Hash::make($password),
             'email_verified_at' => now(),
             'role' => UserRole::Admin,

@@ -25,9 +25,24 @@ class ReportAccessTest extends TestCase
         $staff = User::factory()->cashier()->create();
         Order::factory()->count(2)->create();
 
+        $response = $this->actingAs($staff)
+            ->get(route('admin.reports.pdf'));
+
+        $response->assertOk()
+            ->assertHeader('content-type', 'application/pdf')
+            ->assertDownload();
+
+        $this->assertStringStartsWith('%PDF-', $response->getContent());
+    }
+
+    public function test_staff_can_export_excel(): void
+    {
+        $staff = User::factory()->cashier()->create();
+        Order::factory()->count(2)->create();
+
         $this->actingAs($staff)
-            ->get(route('admin.reports.pdf'))
+            ->get(route('admin.reports.excel'))
             ->assertOk()
-            ->assertHeader('content-type', 'application/pdf');
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     }
 }

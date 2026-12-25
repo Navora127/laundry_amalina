@@ -14,15 +14,12 @@
 <form method="POST" action="{{ route('login') }}" class="space-y-5">
     @csrf
     <div>
-        <label for="email" class="form-label">Email</label>
-        <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required autofocus class="form-input" placeholder="nama@email.com">
+        <label for="email" class="form-label">Email atau nomor WhatsApp</label>
+        <input id="email" name="email" type="text" value="{{ old('email') }}" autocomplete="username" required autofocus class="form-input" placeholder="Email staff atau 08xxxxxxxxxx">
         @error('email')<p class="form-error">{{ $message }}</p>@enderror
     </div>
     <div>
-        <div class="flex items-center justify-between gap-3">
-            <label for="password" class="form-label">Password</label>
-            <a href="{{ route('password.request') }}" class="text-xs font-semibold text-brand-700 hover:text-brand-800">Lupa password?</a>
-        </div>
+        <label for="password" class="form-label">Password</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required class="form-input" placeholder="Masukkan password">
         @error('password')<p class="form-error">{{ $message }}</p>@enderror
     </div>
@@ -33,5 +30,10 @@
     <button type="submit" class="btn-primary w-full">Masuk</button>
 </form>
 
-<p class="mt-6 text-center text-sm text-slate-500">Belum punya akun? <a href="{{ route('register') }}" class="font-semibold text-brand-700 hover:text-brand-800">Daftar sekarang</a></p>
+<p class="mt-4 text-center text-xs leading-5 text-slate-500">
+    Lupa password atau butuh bantuan? Hubungi helpdesk di
+    <a href="mailto:info.amalina@gmail.com" class="font-semibold text-brand-700 hover:text-brand-800">info.amalina@gmail.com</a>.
+</p>
+
+<p class="mt-4 text-center text-sm text-slate-500">Belum punya akun? <a href="{{ route('register') }}" class="font-semibold text-brand-700 hover:text-brand-800">Daftar sekarang</a></p>
 @endsection

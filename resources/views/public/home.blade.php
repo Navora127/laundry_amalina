@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'LaundryKu — Laundry rapi, tanpa ribet')
+@section('title', 'Laundry Amalina — Laundry rapi, tanpa ribet')
 
 @section('content')
 <section class="blueprint-grid relative overflow-hidden bg-brand-950 text-white">
@@ -8,13 +8,13 @@
     <div class="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-sky-400/10 blur-3xl"></div>
     <div class="container-app relative grid gap-12 py-20 lg:grid-cols-[1.1fr_.9fr] lg:items-center lg:py-28">
         <div>
-            <span class="inline-flex items-center gap-2 rounded-full border border-brand-300/30 bg-white/5 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-blue-100">
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white">
                 <span class="h-2 w-2 rounded-full bg-brand-300"></span>
-                Laundry modern untuk rutinitas Anda
+                Laundry Modern Tepercaya
             </span>
-            <p class="mt-8 font-mono text-xs uppercase tracking-[0.25em] text-brand-300">LAUNDRYKU / 01</p>
-            <h1 class="mt-4 max-w-3xl text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">Cuci selesai.<br><span class="text-brand-300">Lacak tanpa worries.</span></h1>
-            <p class="mt-6 max-w-xl text-base leading-7 text-blue-100/75 sm:text-lg">Pilih layanan, atur alamat, dan pantau proses laundry dari satu portal yang aman dan transparan.</p>
+            <p class="mt-8 font-mono text-xs uppercase tracking-[0.25em] text-white">LAUNDRY AMALINA / 01</p>
+            <h1 class="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">Cucian Aman<br><span class="text-white">Gas Lanjut Rebahan</span></h1>
+            <p class="mt-6 max-w-xl text-base leading-7 text-white/90 sm:text-lg">Pilih layanan, atur alamat, dan pantau proses laundry dari satu portal yang aman dan transparan.</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row">
                 <a href="{{ route('catalog.index') }}" class="btn-light">Lihat katalog <span aria-hidden="true">→</span></a>
                 @guest
@@ -23,7 +23,7 @@
                     <a href="{{ auth()->user()->isStaff() ? route('admin.dashboard') : route('customer.orders.create') }}" class="btn-ghost-light">Pesan sekarang</a>
                 @endguest
             </div>
-            <div class="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-blue-100/65">
+            <div class="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm text-white">
                 <span>✓ Harga transparan</span>
                 <span>✓ Status real-time</span>
                 <span>✓ Data terlindungi</span>
@@ -34,7 +34,7 @@
             <div class="blueprint-grid relative rounded-[2rem] border border-white/15 bg-white/10 p-5 shadow-2xl backdrop-blur">
                 <div class="flex items-center justify-between border-b border-white/10 pb-4">
                     <div>
-                        <p class="text-xs uppercase tracking-wider text-blue-100/55">Pesanan terbaru</p>
+                        <p class="text-xs uppercase tracking-wider text-white/80">Pesanan terbaru</p>
                         <p class="mt-1 font-semibold">LDR-20260925-8K2PQA</p>
                     </div>
                     <span class="rounded-full bg-amber-300/15 px-3 py-1 text-xs font-semibold text-amber-200">Diproses</span>
@@ -42,20 +42,20 @@
                 <div class="space-y-5 py-6">
                     <div class="flex gap-4">
                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-400/20 text-brand-200">1</span>
-                        <div><p class="text-sm font-semibold">Pesanan diterima</p><p class="text-xs text-blue-100/55">Baru saja · laundry sedang diperiksa</p></div>
+                        <div><p class="text-sm font-semibold text-white">Pesanan diterima</p><p class="text-xs text-white/80">Baru saja · laundry sedang diperiksa</p></div>
                     </div>
                     <div class="ml-4 h-7 border-l border-dashed border-brand-300/40"></div>
                     <div class="flex gap-4">
                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-400/20 text-brand-200">2</span>
-                        <div><p class="text-sm font-semibold">Cuci & jemur</p><p class="text-xs text-blue-100/55">Estimasi 1×24 jam</p></div>
+                        <div><p class="text-sm font-semibold text-white">Cuci & jemur</p><p class="text-xs text-white/80">Estimasi 1×24 jam</p></div>
                     </div>
                     <div class="ml-4 h-7 border-l border-dashed border-brand-300/40"></div>
                     <div class="flex gap-4 opacity-50">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-blue-100">3</span>
-                        <div><p class="text-sm font-semibold">Siap diambil</p><p class="text-xs text-blue-100/55">Notifikasi akan dikirim</p></div>
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-white">3</span>
+                        <div><p class="text-sm font-semibold text-white">Siap diambil</p><p class="text-xs text-white/80">Notifikasi akan dikirim</p></div>
                     </div>
                 </div>
-                <div class="rounded-2xl bg-brand-950/60 p-4 text-xs text-blue-100/70">Perubahan status dicatat otomatis dan dapat Anda pantau kapan saja.</div>
+                <div class="rounded-2xl bg-brand-950/60 p-4 text-xs text-white/90">Perubahan status dicatat otomatis dan dapat Anda pantau kapan saja.</div>
             </div>
         </div>
     </div>
@@ -63,9 +63,9 @@
 
 <section class="container-app py-16 sm:py-20">
     <div class="mx-auto max-w-2xl">
-        <p class="eyebrow">Mulai dari katalog</p>
-        <h2 class="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Layanan yang sesuai kebutuhan</h2>
-        <p class="mt-4 text-slate-600">Harga dan estimasi durasi selalu terlihat sebelum Anda memesan.</p>
+        <p class="eyebrow">KATALOG PAKET LAYANAN</p>
+        <h2 class="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Pilih Layanan Sesuai Kebutuhan</h2>
+        <p class="mt-4 text-slate-600">Cek informasi tarif dan durasi pengerjaan secara lengkap sebelum melanjutkan pesanan</p>
     </div>
     <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @forelse ($categories as $category)
@@ -82,7 +82,7 @@
                     @foreach ($category->services->take(3) as $service)
                         <li class="flex items-center justify-between gap-3 text-sm">
                             <span class="text-slate-600">{{ $service->name }}</span>
-                            <span class="font-semibold text-slate-900">Rp{{ number_format($service->price, 0, ',', '.') }}</span>
+                            <span class="font-semibold text-slate-900">{{ $service->priceRangeLabel() }}</span>
                         </li>
                     @endforeach
                 </ul>
@@ -96,8 +96,7 @@
 
 <section class="border-y border-brand-100 bg-brand-50/80 py-14">
     <div class="container-app grid gap-8 md:grid-cols-3">
-        <div><p class="font-mono text-3xl font-bold text-brand-700">24/7</p><p class="mt-1 text-sm text-slate-600">Pesanan dapat dibuat kapan saja.</p></div>
-        <div><p class="font-mono text-3xl font-bold text-brand-700">100%</p><p class="mt-1 text-sm text-slate-600">Harga dihitung ulang oleh server.</p></div>
+        <div><p class="font-mono text-3xl font-bold text-brand-700">6.00 - 18.00 WIB</p><p class="mt-1 text-sm text-slate-600">Hubungi admin jika urgent</p></div>
         <div><p class="font-mono text-3xl font-bold text-brand-700">1×</p><p class="mt-1 text-sm text-slate-600">Tempat untuk melihat semua status laundry.</p></div>
     </div>
 </section>

@@ -111,6 +111,8 @@ class OrderService
                     'service_unit' => $line['unit'],
                     'estimated_qty' => $line['qty'],
                     'unit_price' => $line['unit_price'],
+                    'unit_price_min' => $line['unit_price_min'],
+                    'unit_price_max' => $line['unit_price_max'],
                     'estimated_subtotal' => $line['subtotal'],
                     'final_subtotal' => $line['subtotal'],
                 ]);
@@ -219,6 +221,8 @@ class OrderService
                     'estimated_qty' => $line['qty'],
                     'actual_qty' => null,
                     'unit_price' => $line['unit_price'],
+                    'unit_price_min' => $line['unit_price_min'],
+                    'unit_price_max' => $line['unit_price_max'],
                     'estimated_subtotal' => $line['subtotal'],
                     'final_subtotal' => $line['subtotal'],
                 ]);
@@ -242,12 +246,14 @@ class OrderService
 
     /**
      * @param  array<int, int|float|string>  $actualQuantities
+     * @param  array<int, int|float|string|null>  $unitPrices
      */
     public function recalculateFinal(
         Order $order,
         array $actualQuantities,
         User $actor,
         ?string $note = null,
+        array $unitPrices = [],
     ): Order {
         if (! $actor->isStaff()) {
             throw ValidationException::withMessages([
@@ -255,7 +261,7 @@ class OrderService
             ]);
         }
 
-        return DB::transaction(function () use ($order, $actualQuantities, $actor, $note): Order {
+        return DB::transaction(function () use ($order, $actualQuantities, $actor, $note, $unitPrices): Order {
             $locked = Order::query()
                 ->lockForUpdate()
                 ->with('items')
@@ -271,7 +277,7 @@ class OrderService
                 ]);
             }
 
-            $pricing = $this->pricing->calculateFinal($locked, $actualQuantities);
+            $pricing = $this->pricing->calculateFinal($locked, $actualQuantities, $unitPrices);
             $oldValues = [
                 'status' => $locked->status->value,
                 'final_total' => $locked->final_total,
@@ -282,6 +288,7 @@ class OrderService
                     ->whereKey($line['order_item_id'])
                     ->update([
                         'actual_qty' => $line['qty'],
+                        'unit_price' => $line['unit_price'],
                         'final_subtotal' => $line['subtotal'],
                         'updated_at' => now(),
                     ]);

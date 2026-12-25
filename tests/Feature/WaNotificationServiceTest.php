@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Enums\FulfillmentMethod;
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\WaTemplate;
@@ -29,5 +31,43 @@ class WaNotificationServiceTest extends TestCase
             'order_id' => $order->id,
             'delivery_status' => 'prepared',
         ]);
+    }
+
+    public function test_ready_pickup_message_uses_pickup_method_and_total(): void
+    {
+        $order = Order::factory()->create([
+            'customer_name' => 'Nisa',
+            'customer_phone_e164' => '+6281234567890',
+            'fulfillment_method' => FulfillmentMethod::Pickup,
+            'status' => OrderStatus::ReadyForPickup,
+            'final_total' => 75000,
+        ]);
+        $staff = User::factory()->cashier()->create();
+
+        $result = app(WaNotificationService::class)->prepare($order, $staff);
+
+        $this->assertSame(
+            'Hallo Nisa, laundry pesanan '.$order->code.' sudah siap diambil. Silakan beri tahu kapan Anda akan mengambilnya. Total: Rp75.000.',
+            $result['log']->message,
+        );
+    }
+
+    public function test_ready_delivery_message_asks_for_delivery_time(): void
+    {
+        $order = Order::factory()->create([
+            'customer_name' => 'Nisa',
+            'customer_phone_e164' => '+6281234567890',
+            'fulfillment_method' => FulfillmentMethod::Delivery,
+            'status' => OrderStatus::ReadyForPickup,
+            'final_total' => 125000,
+        ]);
+        $staff = User::factory()->cashier()->create();
+
+        $result = app(WaNotificationService::class)->prepare($order, $staff);
+
+        $this->assertSame(
+            'Hallo Nisa, laundry pesanan '.$order->code.' sudah siap diantar. Mau diantar jam berapa? Total: Rp125.000.',
+            $result['log']->message,
+        );
     }
 }

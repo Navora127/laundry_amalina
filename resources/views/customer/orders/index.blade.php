@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pesanan saya — LaundryKu')
+@section('title', 'Pesanan saya — Laundry Amalina')
 
 @section('content')
 <section class="container-app py-10 sm:py-14">
@@ -21,7 +21,14 @@
                 @foreach ($orders as $order)
                     <a href="{{ route('customer.orders.show', $order) }}" class="flex flex-col gap-4 p-5 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between">
                         <div class="flex items-center gap-4"><span class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 font-bold text-brand-700">L</span><div><p class="font-semibold text-slate-900">{{ $order->code }}</p><p class="mt-1 text-xs text-slate-500">{{ $order->created_at->format('d M Y, H:i') }} · {{ $order->fulfillment_method->label() }}</p></div></div>
-                        <div class="flex items-center justify-between gap-4 sm:justify-end"><x-status-badge :status="$order->status" /><span class="text-sm font-semibold text-slate-900">Rp{{ number_format($order->final_total, 0, ',', '.') }}</span></div>
+                        <div class="flex items-center justify-between gap-4 sm:justify-end">
+                            <x-status-badge :status="$order->status" />
+                            @if ($order->hasVerifiedPrice())
+                                <span class="text-sm font-semibold text-slate-900">Rp{{ number_format($order->final_total, 0, ',', '.') }}</span>
+                            @else
+                                <span class="text-xs font-medium text-slate-400">Harga belum final</span>
+                            @endif
+                        </div>
                     </a>
                 @endforeach
             </div>

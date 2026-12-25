@@ -15,8 +15,8 @@ export default defineConfig({
             injectRegister: false,
             strategies: 'generateSW',
             manifest: {
-                name: 'LaundryKu',
-                short_name: 'LaundryKu',
+                name: 'Laundry Amalina',
+                short_name: 'Laundry Amalina',
                 description: 'Kelola layanan laundry dan pantau pesanan dengan mudah.',
                 lang: 'id',
                 theme_color: '#215fce',

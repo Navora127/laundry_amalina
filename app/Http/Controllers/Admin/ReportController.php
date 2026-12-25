@@ -25,12 +25,22 @@ class ReportController extends Controller
 
     public function pdf(Request $request)
     {
+        @set_time_limit(120);
+
+        $fontDir = storage_path('fonts');
+        if (! is_dir($fontDir)) {
+            @mkdir($fontDir, 0755, true);
+        }
+
         [$from, $to] = $this->dates($request);
         $summary = $this->reports->summary($from, $to);
         $orders = $this->reports->ordersQuery($from, $to)->limit(500)->get();
-        $pdf = Pdf::loadView('admin.reports.pdf', compact('summary', 'orders', 'from', 'to'));
+        $pdf = Pdf::loadView('admin.reports.pdf', compact('summary', 'orders', 'from', 'to'))
+            ->setPaper('a4', 'portrait')
+            ->setOption('isRemoteEnabled', false)
+            ->setOption('isPhpEnabled', false);
 
-        return $pdf->download('laporan-laundryku-'.$from->format('Ymd').'-'.$to->format('Ymd').'.pdf');
+        return $pdf->download('laporan-laundry-amalina-'.$from->format('Ymd').'-'.$to->format('Ymd').'.pdf');
     }
 
     public function excel(Request $request)

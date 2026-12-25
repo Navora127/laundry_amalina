@@ -22,8 +22,10 @@ class StorePaymentRequest extends FormRequest
         return [
             'method' => ['required', Rule::enum(PaymentMethod::class)],
             'amount' => ['required', 'integer', 'min:1'],
+            'received_amount' => ['nullable', 'integer', 'min:1'],
             'reference_number' => ['nullable', 'string', 'max:100'],
             'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
+            'open_receipt' => ['nullable', 'boolean'],
         ];
     }
 }

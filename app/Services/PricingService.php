@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ServiceUnit;
 use App\Models\LaundryService;
 use App\Models\Order;
+use App\Models\OrderItem;
 use Illuminate\Validation\ValidationException;
 
 class PricingService
@@ -12,7 +13,7 @@ class PricingService
     /**
      * @param  list<array{service_id: int|string, qty: int|float|string}>  $requestedItems
      * @return array{
-     *     items: list<array{service_id: int, name: string, unit: ServiceUnit, qty: float, unit_price: int, subtotal: int}>,
+     *     items: list<array{service_id: int, name: string, unit: ServiceUnit, qty: float, unit_price: int, unit_price_min: int, unit_price_max: int, subtotal: int}>,
      *     subtotal: int,
      *     discount: int,
      *     delivery_fee: int,
@@ -62,6 +63,8 @@ class PricingService
                 'unit' => $service->unit,
                 'qty' => $normalizedQty,
                 'unit_price' => $service->price,
+                'unit_price_min' => $service->price,
+                'unit_price_max' => $service->maximumPrice(),
                 'subtotal' => $lineSubtotal,
             ];
 
@@ -81,15 +84,16 @@ class PricingService
 
     /**
      * @param  array<int, int|float|string>  $actualQuantities
+     * @param  array<int, int|float|string|null>  $unitPrices
      * @return array{
-     *     items: list<array{order_item_id: int, qty: float, subtotal: int}>,
+     *     items: list<array{order_item_id: int, qty: float, unit_price: int, subtotal: int}>,
      *     subtotal: int,
      *     discount: int,
      *     delivery_fee: int,
      *     total: int
      * }
      */
-    public function calculateFinal(Order $order, array $actualQuantities): array
+    public function calculateFinal(Order $order, array $actualQuantities, array $unitPrices = []): array
     {
         $order->loadMissing('items');
         $itemsById = $order->items->keyBy('id');
@@ -99,12 +103,14 @@ class PricingService
         foreach ($order->items as $item) {
             $quantity = $actualQuantities[$item->id] ?? null;
             $quantityMilli = $this->quantityToMilli($quantity, $item->service_unit, (string) $item->id);
-            $lineSubtotal = $this->multiplyPrice($quantityMilli, $item->unit_price);
+            $unitPrice = $this->resolveUnitPrice($item, $unitPrices);
+            $lineSubtotal = $this->multiplyPrice($quantityMilli, $unitPrice);
             $normalizedQty = round($quantityMilli / 1000, 2);
 
             $lines[] = [
                 'order_item_id' => $item->id,
                 'qty' => $normalizedQty,
+                'unit_price' => $unitPrice,
                 'subtotal' => $lineSubtotal,
             ];
 
@@ -170,6 +176,33 @@ class PricingService
         }
 
         return $milli;
+    }
+
+    /**
+     * @param  array<int, int|float|string|null>  $unitPrices
+     */
+    private function resolveUnitPrice(OrderItem $item, array $unitPrices): int
+    {
+        $minimum = $item->minimumUnitPrice();
+        $maximum = $item->maximumUnitPrice();
+        $raw = array_key_exists($item->id, $unitPrices) ? $unitPrices[$item->id] : $item->unit_price;
+
+        if ($raw === null || $raw === '') {
+            $raw = $item->unit_price;
+        }
+
+        $unitPrice = filter_var($raw, FILTER_VALIDATE_INT);
+
+        if ($unitPrice === false || $unitPrice < $minimum || $unitPrice > $maximum) {
+            throw ValidationException::withMessages([
+                "items.{$item->id}.unit_price" => [
+                    'Harga satuan harus di antara Rp'.number_format($minimum, 0, ',', '.')
+                    .' dan Rp'.number_format($maximum, 0, ',', '.').'.',
+                ],
+            ]);
+        }
+
+        return $unitPrice;
     }
 
     private function multiplyPrice(int $quantityMilli, int $price): int

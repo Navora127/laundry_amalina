@@ -29,14 +29,18 @@ class ServiceController extends Controller
             'categories' => ServiceCategory::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'selectedCategoryId' => $categoryId,
             'units' => ServiceUnit::cases(),
+            'durationUnits' => ['hour' => 'Jam', 'day' => 'Hari'],
         ]);
     }
 
     public function store(StoreServiceRequest $request): RedirectResponse
     {
         $data = $request->validated();
+        $durationMinutes = LaundryService::durationToMinutes($data['duration_value'], $data['duration_unit']);
+        unset($data['duration_value'], $data['duration_unit']);
         LaundryService::create([
             ...$data,
+            'duration_minutes' => $durationMinutes,
             'name' => trim($data['name']),
             'slug' => $this->uniqueSlug($data['name']),
             'is_active' => $request->boolean('is_active', true),
@@ -48,8 +52,11 @@ class ServiceController extends Controller
     public function update(UpdateServiceRequest $request, LaundryService $laundryService): RedirectResponse
     {
         $data = $request->validated();
+        $durationMinutes = LaundryService::durationToMinutes($data['duration_value'], $data['duration_unit']);
+        unset($data['duration_value'], $data['duration_unit']);
         $laundryService->update([
             ...$data,
+            'duration_minutes' => $durationMinutes,
             'name' => trim($data['name']),
             'slug' => $laundryService->slug,
             'is_active' => $request->boolean('is_active'),

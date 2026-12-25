@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog.index');
 
-Route::middleware(['auth', 'verified'])->group(function (): void {
+Route::middleware(['auth'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/settings', SettingsController::class)->name('settings');
 
@@ -46,7 +46,17 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::post('/orders/{order}/attachments', [Admin\AttachmentController::class, 'store'])->name('orders.attachments.store');
         Route::post('/orders/{order}/whatsapp', [Admin\WaNotificationController::class, 'store'])->name('orders.whatsapp');
 
+        Route::get('/cashier', [Admin\CashierController::class, 'index'])->name('cashier.index');
+        Route::post('/cashier/shifts/open', [Admin\CashierController::class, 'openShift'])->name('cashier.shifts.open');
+        Route::post('/cashier/shifts/{cashierShift}/close', [Admin\CashierController::class, 'closeShift'])->name('cashier.shifts.close');
+        Route::get('/cashier/orders/{order}/receipt', [Admin\CashierController::class, 'receipt'])->name('cashier.receipt');
+        Route::get('/cashier/orders/{order}/receipt/text', [Admin\CashierController::class, 'receiptText'])->name('cashier.receipt.text');
+        Route::get('/cashier/orders/{order}/receipt/payload', [Admin\CashierController::class, 'receiptPayload'])->name('cashier.receipt.payload');
+        Route::post('/cashier/orders/{order}/receipt/printed', [Admin\CashierController::class, 'markPrinted'])->name('cashier.receipt.printed');
+
         Route::middleware('role:admin')->group(function (): void {
+            Route::get('/cashier/settings', [Admin\CashierController::class, 'settings'])->name('cashier.settings');
+            Route::put('/cashier/settings', [Admin\CashierController::class, 'updateSettings'])->name('cashier.settings.update');
             Route::get('/staff', [Admin\StaffController::class, 'index'])->name('staff.index');
             Route::post('/staff', [Admin\StaffController::class, 'store'])->name('staff.store');
             Route::put('/staff/{user}', [Admin\StaffController::class, 'update'])->name('staff.update');

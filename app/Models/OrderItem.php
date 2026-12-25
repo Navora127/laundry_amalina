@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'estimated_qty',
     'actual_qty',
     'unit_price',
+    'unit_price_min',
+    'unit_price_max',
     'estimated_subtotal',
     'final_subtotal',
 ])]
@@ -35,9 +37,26 @@ class OrderItem extends Model
             'estimated_qty' => 'decimal:2',
             'actual_qty' => 'decimal:2',
             'unit_price' => 'integer',
+            'unit_price_min' => 'integer',
+            'unit_price_max' => 'integer',
             'estimated_subtotal' => 'integer',
             'final_subtotal' => 'integer',
         ];
+    }
+
+    public function minimumUnitPrice(): int
+    {
+        return $this->unit_price_min ?? $this->unit_price;
+    }
+
+    public function maximumUnitPrice(): int
+    {
+        return $this->unit_price_max ?? $this->unit_price;
+    }
+
+    public function hasPriceRangeSnapshot(): bool
+    {
+        return $this->maximumUnitPrice() > $this->minimumUnitPrice();
     }
 
     public function order(): BelongsTo

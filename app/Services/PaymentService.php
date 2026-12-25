@@ -22,18 +22,59 @@ class PaymentService
         User $actor,
         ?string $referenceNumber = null,
         ?UploadedFile $proof = null,
+        ?int $receivedAmount = null,
     ): Payment {
-        if ($amount <= 0 || $amount > $order->final_total) {
+        if ($amount <= 0) {
             throw ValidationException::withMessages([
                 'amount' => ['Nominal pembayaran tidak valid.'],
             ]);
         }
 
-        return DB::transaction(function () use ($order, $method, $amount, $actor, $referenceNumber, $proof): Payment {
+        $metadata = null;
+        if ($method === PaymentMethod::Cash && $receivedAmount !== null) {
+            if ($receivedAmount < $amount) {
+                throw ValidationException::withMessages([
+                    'received_amount' => ['Uang diterima kurang dari nominal pembayaran.'],
+                ]);
+            }
+
+            $metadata = [
+                'received_amount' => $receivedAmount,
+                'change_amount' => $receivedAmount - $amount,
+            ];
+        }
+
+        return DB::transaction(function () use ($order, $method, $amount, $actor, $referenceNumber, $proof, $metadata): Payment {
+            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->getKey());
+            $finalTotal = (int) $lockedOrder->final_total;
+            $paidAmount = (int) $lockedOrder->payments()
+                ->where('status', PaymentStatus::Paid->value)
+                ->sum('amount');
+
+            if ($finalTotal <= 0) {
+                throw ValidationException::withMessages([
+                    'amount' => ['Total harga final pesanan belum tersedia.'],
+                ]);
+            }
+
+            $remaining = max(0, $finalTotal - $paidAmount);
+
+            if ($remaining <= 0) {
+                throw ValidationException::withMessages([
+                    'amount' => ['Pesanan ini sudah lunas. Pembayaran baru tidak bisa dicatat.'],
+                ]);
+            }
+
+            if ($amount > $remaining) {
+                throw ValidationException::withMessages([
+                    'amount' => ['Nominal pembayaran melebihi sisa tagihan (Rp'.number_format($remaining, 0, ',', '.').').'],
+                ]);
+            }
+
             $proofPath = $proof?->store('order-payment-proofs', config('laundryku.uploads.disk'));
             $status = $method === PaymentMethod::Cash ? PaymentStatus::Paid : PaymentStatus::Pending;
 
-            $payment = $order->payments()->create([
+            $payment = $lockedOrder->payments()->create([
                 'method' => $method,
                 'status' => $status,
                 'amount' => $amount,
@@ -43,13 +84,16 @@ class PaymentService
                 'verified_by' => $status === PaymentStatus::Paid ? $actor->getKey() : null,
                 'verified_at' => $status === PaymentStatus::Paid ? now() : null,
                 'paid_at' => $status === PaymentStatus::Paid ? now() : null,
+                'metadata' => $metadata,
             ]);
 
-            $this->syncOrderPaymentStatus($order);
-            $this->auditLogger->record($order, 'payment.recorded', $actor, [], [
+            $this->syncOrderPaymentStatus($lockedOrder);
+            $this->auditLogger->record($lockedOrder, 'payment.recorded', $actor, [], [
                 'payment_id' => $payment->id,
                 'amount' => $amount,
                 'status' => $status->value,
+                'method' => $method->value,
+                ...($metadata ?? []),
             ]);
 
             return $payment->fresh();
@@ -63,6 +107,18 @@ class PaymentService
 
             if ($locked->status === PaymentStatus::Paid) {
                 return $locked;
+            }
+
+            $paidOthers = (int) Payment::query()
+                ->where('order_id', $locked->order_id)
+                ->where('status', PaymentStatus::Paid->value)
+                ->whereKeyNot($locked->getKey())
+                ->sum('amount');
+
+            if ($paidOthers + (int) $locked->amount > (int) $locked->order->final_total) {
+                throw ValidationException::withMessages([
+                    'amount' => ['Pembayaran ini melebihi sisa tagihan pesanan.'],
+                ]);
             }
 
             $locked->forceFill([

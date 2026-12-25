@@ -19,11 +19,6 @@
         @error('name')<p class="form-error">{{ $message }}</p>@enderror
     </div>
     <div>
-        <label for="email" class="form-label">Email</label>
-        <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required class="form-input" placeholder="nama@email.com">
-        @error('email')<p class="form-error">{{ $message }}</p>@enderror
-    </div>
-    <div>
         <label for="phone" class="form-label">Nomor WhatsApp</label>
         <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" autocomplete="tel" required class="form-input" placeholder="08xxxxxxxxxx">
         @error('phone')<p class="form-error">{{ $message }}</p>@enderror
@@ -40,5 +35,10 @@
     <button type="submit" class="btn-primary mt-2 w-full">Buat akun</button>
 </form>
 
-<p class="mt-6 text-center text-sm text-slate-500">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-brand-700 hover:text-brand-800">Masuk</a></p>
+<p class="mt-4 text-center text-xs leading-5 text-slate-500">
+    Butuh bantuan? Hubungi helpdesk di
+    <a href="mailto:info.amalina@gmail.com" class="font-semibold text-brand-700 hover:text-brand-800">info.amalina@gmail.com</a>.
+</p>
+
+<p class="mt-4 text-center text-sm text-slate-500">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-brand-700 hover:text-brand-800">Masuk</a></p>
 @endsection

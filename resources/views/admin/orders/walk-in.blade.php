@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Order walk-in — Admin LaundryKu')
+@section('title', 'Order walk-in — Admin Laundry Amalina')
 
 @section('content')
 <section class="container-app py-10 sm:py-14">
@@ -21,13 +21,13 @@
             class="mt-8 space-y-6"
             x-data="{
                 rows: [],
-                add(serviceId, name, price, unit) {
+                add(serviceId, name, price, unit, label = '') {
                     const existing = this.rows.find(row => row.service_id === serviceId);
                     if (existing) {
                         existing.qty = Math.min(9999.99, Number(existing.qty) + 1);
                         return;
                     }
-                    this.rows.push({ service_id: serviceId, name: name, price: Number(price), unit: unit, qty: 1 });
+                    this.rows.push({ service_id: serviceId, name: name, price: Number(price), unit: unit, label: label, qty: 1 });
                 },
                 setQty(index, value) {
                     this.rows[index].qty = Math.max(0.01, Math.min(9999.99, Number(value) || 0.01));
@@ -81,7 +81,7 @@
 
             <div class="card p-6">
                 <h2 class="text-lg font-semibold text-slate-900">Layanan &amp; berat</h2>
-                <p class="mt-1 text-sm text-slate-500">Klik layanan, lalu ubah jumlahnya sesuai berat atau jumlah satuan.</p>
+                <p class="mt-1 text-sm text-slate-500">Klik layanan, lalu ubah jumlahnya sesuai berat atau jumlah satuan. Harga final dapat disesuaikan sesuai rentang saat verifikasi.</p>
 
                 <div class="mt-5 space-y-5">
                     @foreach ($categories as $category)
@@ -91,13 +91,13 @@
                                 @foreach ($category->services as $service)
                                     <button
                                         type="button"
-                                        @click="add({{ $service->id }}, @js($service->name), {{ $service->price }}, '{{ $service->unit->value }}')"
+                                        @click="add({{ $service->id }}, @js($service->name), {{ $service->price }}, '{{ $service->unit->value }}', @js($service->priceRangeLabel()))"
                                         class="flex items-center justify-between gap-3 rounded-lg border border-slate-200 p-3 text-left transition hover:border-brand-400 hover:bg-brand-50"
                                     >
                                         <span class="min-w-0">
                                             <span class="block truncate text-sm font-semibold text-slate-800">{{ $service->name }}</span>
                                             <span class="mt-0.5 block text-xs text-slate-500">
-                                                Rp{{ number_format($service->price, 0, ',', '.') }} / {{ $service->unit->value }}
+                                                {{ $service->priceRangeLabel() }} / {{ $service->unit->value }}
                                             </span>
                                         </span>
                                         <span class="shrink-0 text-xs font-semibold text-brand-700">+ Tambah</span>
@@ -118,7 +118,7 @@
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate text-sm font-semibold text-slate-900" x-text="row.name"></p>
                                     <p class="mt-0.5 text-xs text-slate-500">
-                                        Rp<span x-text="format(row.price)"></span> / <span x-text="unitLabel(row.unit)"></span>
+                                        <span x-text="row.label || ('Rp' + format(row.price))"></span> / <span x-text="unitLabel(row.unit)"></span>
                                     </p>
                                 </div>
                                 <button
@@ -168,9 +168,10 @@
                 </div>
 
                 <div class="mt-5 flex items-center justify-between rounded-xl bg-brand-50 px-4 py-3" x-show="rows.length > 0" x-cloak>
-                    <span class="text-sm font-semibold text-brand-900">Total laundry</span>
+                    <span class="text-sm font-semibold text-brand-900">Total laundry (estimasi minimum)</span>
                     <span class="text-lg font-bold text-brand-800">Rp<span x-text="format(total)"></span></span>
                 </div>
+                <p class="mt-2 text-xs text-slate-500">Total memakai harga minimum. Harga satuan dapat disesuaikan dalam rentang saat verifikasi di detail pesanan.</p>
             </div>
 
             <div class="card p-6">

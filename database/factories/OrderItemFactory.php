@@ -30,6 +30,8 @@ class OrderItemFactory extends Factory
             'estimated_qty' => $quantity,
             'actual_qty' => null,
             'unit_price' => $price,
+            'unit_price_min' => $price,
+            'unit_price_max' => $price,
             'estimated_subtotal' => $subtotal,
             'final_subtotal' => $subtotal,
         ];

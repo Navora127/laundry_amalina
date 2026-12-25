@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan — Admin LaundryKu')
+@section('title', 'Laporan — Admin Laundry Amalina')
 
 @section('content')
 <section class="container-app py-10 sm:py-14">

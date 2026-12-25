@@ -2,13 +2,14 @@
 
 namespace App\Actions\Fortify;
 
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\Customer;
 use App\Models\User;
 use App\Services\PhoneNumberService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
@@ -28,13 +29,6 @@ class CreateNewUser implements CreatesNewUsers
     {
         $validator = Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::unique(User::class),
-            ],
             'phone' => ['required', 'string', 'max:30'],
             'password' => $this->passwordRules(),
         ]);
@@ -58,9 +52,15 @@ class CreateNewUser implements CreatesNewUsers
         return DB::transaction(function () use ($input, $phone): User {
             $user = User::create([
                 'name' => trim($input['name']),
-                'email' => mb_strtolower(trim($input['email'])),
+                'email' => null,
                 'password' => Hash::make($input['password']),
             ]);
+
+            $user->forceFill([
+                'role' => UserRole::Customer,
+                'status' => UserStatus::Active,
+                'email_verified_at' => now(),
+            ])->save();
 
             $user->customer()->create([
                 'phone_e164' => $phone,

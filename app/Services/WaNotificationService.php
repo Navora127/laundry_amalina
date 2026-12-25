@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Enums\FulfillmentMethod;
+use App\Enums\OrderStatus;
 use App\Enums\WaDeliveryStatus;
 use App\Models\Order;
 use App\Models\User;
@@ -21,18 +23,7 @@ class WaNotificationService
      */
     public function prepare(Order $order, User $actor): array
     {
-        $template = WaTemplate::query()
-            ->where('status', $order->status->value)
-            ->where('is_active', true)
-            ->first();
-
-        $message = strtr($template?->body ?? 'Halo {nama}, pesanan {kode} saat ini berstatus *{status}*. Total: Rp{total}.', [
-            '{nama}' => $order->customer_name,
-            '{kode}' => $order->code,
-            '{status}' => $order->status->label(),
-            '{total}' => number_format($order->final_total, 0, ',', '.'),
-            '{tanggal}' => $order->updated_at->format('d M Y H:i'),
-        ]);
+        $message = $this->messageFor($order);
 
         try {
             $phone = $this->phoneNumbers->normalize($order->customer_phone_e164);
@@ -59,5 +50,31 @@ class WaNotificationService
         $url = rtrim((string) config('laundryku.wa_base_url'), '/').'/'.ltrim($phone, '+').'?text='.rawurlencode($message);
 
         return ['log' => $log, 'url' => $url];
+    }
+
+    private function messageFor(Order $order): string
+    {
+        $total = number_format($order->final_total, 0, ',', '.');
+
+        if ($order->status === OrderStatus::ReadyForPickup || $order->status === OrderStatus::ReadyForDelivery) {
+            if ($order->fulfillment_method === FulfillmentMethod::Delivery) {
+                return "Hallo {$order->customer_name}, laundry pesanan {$order->code} sudah siap diantar. Mau diantar jam berapa? Total: Rp{$total}.";
+            }
+
+            return "Hallo {$order->customer_name}, laundry pesanan {$order->code} sudah siap diambil. Silakan beri tahu kapan Anda akan mengambilnya. Total: Rp{$total}.";
+        }
+
+        $template = WaTemplate::query()
+            ->where('status', $order->status->value)
+            ->where('is_active', true)
+            ->first();
+
+        return strtr($template?->body ?? 'Halo {nama}, pesanan {kode} saat ini berstatus *{status}*. Total: Rp{total}.', [
+            '{nama}' => $order->customer_name,
+            '{kode}' => $order->code,
+            '{status}' => $order->status->label(),
+            '{total}' => $total,
+            '{tanggal}' => $order->updated_at->format('d M Y H:i'),
+        ]);
     }
 }

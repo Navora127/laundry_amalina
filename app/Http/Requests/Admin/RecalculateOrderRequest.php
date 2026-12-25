@@ -19,8 +19,9 @@ class RecalculateOrderRequest extends FormRequest
     {
         return [
             'items' => ['required', 'array', 'min:1'],
-            'items.*.order_item_id' => ['required', 'integer', 'exists:order_items,id'],
             'items.*.actual_qty' => ['required', 'numeric', 'min:0.01', 'max:9999.99'],
+            'items.*.unit_price' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
+            'items.*.order_item_id' => ['required', 'integer', 'exists:order_items,id'],
             'note' => ['nullable', 'string', 'max:500'],
         ];
     }

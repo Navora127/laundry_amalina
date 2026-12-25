@@ -57,19 +57,24 @@ class OrderController extends Controller
         Gate::authorize('view', $order);
 
         $order->load(['items', 'statusLogs.creator', 'payments.verifier', 'customer.user', 'attachments']);
-        $paidAmount = $order->payments
+        $paidAmount = (int) $order->payments
             ->filter(fn ($payment): bool => $payment->status === PaymentStatus::Paid)
             ->sum('amount');
+        $remainingAmount = max(0, (int) $order->final_total - $paidAmount);
 
-        return view('admin.orders.show', compact('order', 'paidAmount'));
+        return view('admin.orders.show', compact('order', 'paidAmount', 'remainingAmount'));
     }
 
     public function recalculate(RecalculateOrderRequest $request, Order $order): RedirectResponse
     {
         Gate::authorize('update', $order);
 
-        $quantities = collect($request->validated('items'))
+        $items = collect($request->validated('items'));
+        $quantities = $items
             ->mapWithKeys(fn (array $item): array => [(int) $item['order_item_id'] => $item['actual_qty']])
+            ->all();
+        $unitPrices = $items
+            ->mapWithKeys(fn (array $item): array => [(int) $item['order_item_id'] => $item['unit_price'] ?? null])
             ->all();
 
         $this->orders->recalculateFinal(
@@ -77,6 +82,7 @@ class OrderController extends Controller
             $quantities,
             $request->user(),
             $request->validated('note'),
+            $unitPrices,
         );
 
         return back()->with('success', 'Harga aktual berhasil diperbarui.');

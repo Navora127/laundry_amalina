@@ -25,7 +25,9 @@ class UpdateServiceRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:1000'],
             'unit' => ['required', Rule::enum(ServiceUnit::class)],
             'price' => ['required', 'integer', 'min:0', 'max:1000000000'],
-            'duration_minutes' => ['required', 'integer', 'min:0', 'max:100000'],
+            'price_max' => ['nullable', 'integer', 'min:0', 'max:1000000000', 'gte:price'],
+            'duration_value' => ['required', 'integer', 'min:1', 'max:100000'],
+            'duration_unit' => ['required', 'string', Rule::in(['hour', 'day'])],
             'is_active' => ['nullable', 'boolean'],
         ];
     }

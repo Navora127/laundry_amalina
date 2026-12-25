@@ -1,17 +1,17 @@
 @extends('layouts.app')
 
-@section('title', 'Pesan laundry — LaundryKu')
+@section('title', 'Pesan laundry — Laundry Amalina')
 
 @section('content')
 <section class="container-app py-10 sm:py-14">
     <div class="mx-auto max-w-4xl">
         <a href="{{ route('customer.orders.index') }}" class="text-sm font-semibold text-brand-700 hover:text-brand-800">← Kembali ke pesanan</a>
-        <div class="mt-5"><p class="text-sm font-semibold uppercase tracking-[0.18em] text-brand-600">Checkout</p><h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Buat pesanan laundry</h1><p class="mt-2 text-slate-600">Pilih layanan, tentukan pengambilan, dan sistem akan menghitung estimasi harga.</p></div>
+        <div class="mt-5"><p class="text-sm font-semibold uppercase tracking-[0.18em] text-brand-600">Checkout</p><h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Buat pesanan laundry</h1><p class="mt-2 text-slate-600">Pilih layanan, tentukan pengambilan, dan harga final dikonfirmasi setelah pesanan diverifikasi.</p></div>
 
         @if ($addresses->isEmpty())
             <div class="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">Tambahkan alamat terlebih dahulu sebelum membuat pesanan. <a href="{{ route('customer.addresses.index') }}" class="font-semibold underline">Kelola alamat</a></div>
         @else
-            <form method="POST" action="{{ route('customer.orders.store') }}" class="mt-8 space-y-6" x-data="{ rows: [], add(serviceId, price, unit, selected = false) { if (selected) { const existing = this.rows.find(row => row.service_id === serviceId); if (existing) { existing.qty = Math.min(9999.99, Number(existing.qty) + 1); return; } } this.rows.push({ service_id: serviceId, price: Number(price), unit: unit, qty: 1 }); }, remove(index) { this.rows.splice(index, 1); }, format(value) { return new Intl.NumberFormat('id-ID').format(value); } }">
+            <form method="POST" action="{{ route('customer.orders.store') }}" class="mt-8 space-y-6" x-data="{ rows: [], add(serviceId, unit, selected = false, label = '') { if (selected) { const existing = this.rows.find(row => row.service_id === serviceId); if (existing) { existing.qty = Math.min(9999.99, Number(existing.qty) + 1); return; } } this.rows.push({ service_id: serviceId, unit: unit, label: label, qty: 1 }); }, remove(index) { this.rows.splice(index, 1); } }">
                 @csrf
                 <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}">
 
@@ -23,8 +23,8 @@
                                 <h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500">{{ $category->name }}</h3>
                                 <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                     @foreach ($category->services as $service)
-                                        <button type="button" @click="add({{ $service->id }}, {{ $service->price }}, '{{ $service->unit->value }}', {{ (int) $selectedServiceId === $service->id ? 'true' : 'false' }})" class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-brand-400 hover:bg-brand-50">
-                                            <span><span class="block text-sm font-semibold text-slate-800">{{ $service->name }}</span><span class="mt-1 block text-xs text-slate-500">Rp{{ number_format($service->price, 0, ',', '.') }}/{{ $service->unit->value }}</span></span><span class="text-lg text-brand-600">+</span>
+                                        <button type="button" @click="add({{ $service->id }}, '{{ $service->unit->value }}', {{ (int) $selectedServiceId === $service->id ? 'true' : 'false' }}, @js($service->priceRangeLabel()))" class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 text-left transition hover:border-brand-400 hover:bg-brand-50">
+                                            <span><span class="block text-sm font-semibold text-slate-800">{{ $service->name }}</span><span class="mt-1 block text-xs text-slate-500">{{ $service->priceRangeLabel() }}/{{ $service->unit->value }}</span></span><span class="text-lg text-brand-600">+</span>
                                         </button>
                                     @endforeach
                                 </div>
@@ -37,20 +37,18 @@
                 </div>
 
                 <div class="card p-6" x-show="rows.length > 0" x-cloak>
-                    <h2 class="text-lg font-semibold text-slate-900">Rincian pesanan</h2>
+                    <h2 class="text-lg font-semibold text-slate-900">Rincian pesanan</h2><p class="mt-1 text-xs text-slate-500">Harga final akan dikonfirmasi setelah penimbangan dan verifikasi.</p>
                     <div class="mt-4 space-y-3">
                         <template x-for="(row, index) in rows" :key="row.service_id">
                             <div class="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
                                 <input type="hidden" :name="`items[${index}][service_id]`" :value="row.service_id">
-                                <div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold text-slate-800" x-text="`Layanan #${row.service_id}`"></p><p class="text-xs text-slate-500">Rp<span x-text="format(row.price)"></span>/<span x-text="row.unit"></span></p></div>
+                                <div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold text-slate-800" x-text="`Layanan #${row.service_id}`"></p><p class="text-xs text-slate-500"><span x-text="row.label"></span>/<span x-text="row.unit"></span></p></div>
                                 <label class="sr-only" :for="`qty-${row.service_id}`">Jumlah</label>
                                 <input :id="`qty-${row.service_id}`" x-model.number="row.qty" type="number" min="0.01" max="9999.99" step="0.01" class="form-input w-24" :name="`items[${index}][qty]`">
-                                <p class="w-28 text-right text-sm font-semibold text-slate-900">Rp<span x-text="format(row.price * row.qty)"></span></p>
                                 <button type="button" @click="remove(index)" class="text-slate-400 hover:text-rose-600" aria-label="Hapus layanan">×</button>
                             </div>
                         </template>
                     </div>
-                    <p class="mt-4 text-right text-lg font-bold text-brand-700">Estimasi: Rp<span x-text="format(rows.reduce((total, row) => total + (row.price * row.qty), 0))"></span></p>
                 </div>
 
                 <div class="card p-6">

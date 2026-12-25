@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Katalog Jasa Pelayanan — LaundryKu')
+@section('title', 'Katalog Jasa Layanan — Laundry Amalina')
 
 @section('content')
-<section class="blueprint-grid border-b border-brand-100 bg-white">
+<section class="blueprint-grid border-b border-brand-800 bg-brand-950 text-white">
     <div class="container-app py-12 sm:py-16">
-        <p class="eyebrow">Katalog Jasa Pelayanan</p>
-        <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Pilih sesuai yang anda butuhkan</h1>
-        <p class="mt-4 max-w-2xl text-slate-600">Semua harga dalam Rupiah. Estimasi durasi membantu Anda memilih layanan sesuai kebutuhan.</p>
+        <p class="eyebrow !text-white/80">Katalog Jasa Layanan</p>
+        <h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">Pilih sesuai yang anda butuhkan</h1>
+        <p class="mt-4 max-w-2xl text-white/90">Semua harga dalam Rupiah. Estimasi durasi membantu Anda memilih layanan sesuai kebutuhan.</p>
     </div>
 </section>
 
@@ -40,8 +40,8 @@
                     <p class="mt-3 text-sm leading-6 text-slate-500">{{ $service->description }}</p>
                 @endif
                 <div class="mt-auto border-t border-slate-100 pt-5">
-                    <p class="text-2xl font-bold tracking-tight text-slate-900">Rp{{ number_format($service->price, 0, ',', '.') }}<span class="text-sm font-medium text-slate-500">/{{ $service->unit->value }}</span></p>
-                    <p class="mt-1 text-xs text-slate-500">Estimasi {{ intdiv($service->duration_minutes, 60) }} jam</p>
+                    <p class="text-2xl font-bold tracking-tight text-slate-900">{{ $service->priceRangeLabel() }}<span class="text-sm font-medium text-slate-500">/{{ $service->unit->value }}</span></p>
+                    <p class="mt-1 text-xs text-slate-500">Estimasi {{ $service->durationLabel() }}</p>
                     @auth
                         @if (auth()->user()->isCustomer())
                             <a href="{{ route('customer.orders.create', ['service' => $service->id]) }}" class="btn-primary mt-4 w-full">Pesan layanan</a>
